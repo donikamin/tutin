@@ -1,0 +1,6 @@
+// Лист из уже скачанных файлов, которых нет в списке пара.
+import sharp from 'sharp'; import fs from 'fs';
+const steam = new Set(Object.values(JSON.parse(fs.readFileSync('list_steam.json'))).map((x) => x.id)), all = fs.readdirSync('raw').filter((f) => !steam.has(f.slice(0, -4))).map((f) => [fs.statSync('raw/' + f).mtimeMs, f]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+const from = +process.argv[2], o = all.slice(from, from + 70), W = 150, H = 128, N = 10; fs.writeFileSync('order_smoke.json', JSON.stringify(all.map((f) => f.slice(0, -4))));
+const parts = await Promise.all(o.map(async (f, i) => { try { return { input: await sharp('raw/' + f).resize(W - 4, H - 22, { fit: 'contain', background: '#222' }).composite([{ input: Buffer.from(`<svg width="46" height="22"><rect width="46" height="22" fill="#000"/><text x="3" y="17" font-size="17" font-family="Arial" font-weight="bold" fill="#ff0">${from + i}</text></svg>`), gravity: 'northwest' }]).toBuffer(), left: i % N * W, top: Math.floor(i / N) * H }; } catch { return null; } }));
+await sharp({ create: { width: W * N, height: H * Math.ceil(o.length / N), channels: 3, background: '#222' } }).composite(parts.filter(Boolean)).jpeg({ quality: 82 }).toFile(`sheet_x_${from}.jpg`); console.log(all.length);

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tutin: check smoke by photo</title>
+<meta name="description" content="Take a photo of a chimney. The AI tells smoke from steam, rates how dark it is and drafts your report.">
+<meta name="theme-color" content="#cf4310">
+<link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" as="image" href="img/c3.webp">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="land.css">
+</head>
+<body>
+<div id="intro" aria-hidden="true" hidden></div>
+<header id="bar"><a class="brand" href="#top"><b>Tutin</b><small></small></a><div><div class="langs" role="group" aria-label="Language"></div><a class="btn ink" href="app.html#/log" id="enter" hidden></a></div></header>
+<main>
+<section id="top" aria-roledescription="carousel">
+  <div class="stage" tabindex="0"><div class="shade"></div>
+    <div class="sl" data-k="0"><div class="in"><b class="word"></b><img src="img/c3.webp" alt="" draggable="false"><b class="word cut" aria-hidden="true"></b><div class="bits"></div></div></div>
+    <div class="sl" data-k="1"><div class="in"><b class="word"></b><img src="img/c1.webp" alt="" draggable="false"><div class="bits"></div></div></div>
+    <div class="sl" data-k="2"><div class="in"><b class="word"></b><img src="img/c2.webp" alt="" draggable="false"><div class="bits"></div></div></div>
+    <div class="sl" data-k="3"><div class="in"><img src="img/c4.webp" alt="" draggable="false"><b class="word"></b><div class="bits"></div></div></div>
+  </div>
+  <div class="note"><div class="tx" aria-live="polite"><h1></h1><p></p><div class="mt"><span></span><i></i></div></div><div class="row"><button class="btn" data-to="#pair" data-g="how"></button></div></div>
+  <p class="swp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></svg><span></span><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></p>
+  <div class="dock"><button class="arr" data-d="-1"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="th"></div><button class="arr" data-d="1"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+</section>
+<section id="pair"><div id="cmp"></div></section>
+<div class="ribs" aria-hidden="true"><p class="rb"></p><p class="rb b"></p></div>
+<section id="city"><div class="world"><div class="cam"><img src="img/pan.webp" alt="" draggable="false"><canvas aria-hidden="true"></canvas><ol></ol></div></div><div class="hd"><h2 data-t="cityH"></h2><p data-t="cityP"></p></div><div class="info" role="region" aria-live="polite" hidden></div></section>
+<section id="feat"><div class="rs"></div><div class="rn"></div><p class="dn"></p></section>
+<section id="game"><h2 class="vh" data-t="gameH"></h2><div id="deck"></div></section>
+<section id="scale"><div class="tx"><h2 data-t="scH"></h2><p data-t="scP"></p><label for="rg"><span data-t="scL"></span> <output id="rn"></output></label><input id="rg" type="range" min="0" max="5" step="1" value="3"><p id="ro" class="ro"></p></div><canvas id="plume" aria-hidden="true"></canvas><figure><canvas id="card" width="600" height="600" aria-hidden="true"></canvas><figcaption data-t="scC"></figcaption></figure></section>
+<section id="why"><div class="in3"><h2 data-t="whyH"></h2><dl></dl></div><div class="cover"><div class="cap"><h2></h2><div class="row"><button class="btn sun"></button></div></div></div></section>
+<section id="last" class="rip"><div class="cap" aria-live="polite"><h2></h2><p></p><div class="row"><button class="btn sun" id="toGo" data-to="#go" data-g="end" hidden></button><button class="btn sun" id="rip1"></button></div></div><ol class="depth" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol><p class="hint" data-t="hint"></p></section>
+<section id="go"><div class="hd"><h2 data-g="h"></h2><p data-g="p"></p></div><div class="dcs">
+  <label class="dc c0"><span class="ly l1" aria-hidden="true"></span><img class="ly l2" src="img/c2.webp" alt="" loading="lazy"><span class="ly l3"><b></b><small></small></span><input type="file" accept="image/*" capture="environment" class="pickfile"></label>
+  <label class="dc c1"><span class="ly fan" aria-hidden="true"><img src="examples/3d8add9759.webp" alt="" loading="lazy"><img src="examples/d3cdb3b87f.webp" alt="" loading="lazy"><img src="examples/3e5d0dcc3c.webp" alt="" loading="lazy"></span><span class="ly l3"><b></b><small></small></span><input type="file" accept="image/*" class="pickfile"></label>
+  <a class="dc c2" href="app.html#/live"><img class="ly l2" src="img/c3.webp" alt="" loading="lazy"><span class="ly aim2" aria-hidden="true"></span><span class="ly l3"><b></b><small></small></span></a>
+</div><a class="btn ink" id="join" href="app.html#/log" data-t="enter"></a></section>
+</main>
+<footer><nav id="fn"></nav><b class="mega" aria-hidden="true">Tutin</b><p data-t="foot"></p><p id="cr2"></p></footer>
+<script type="module" src="land.js"></script>
+</body>
+</html>

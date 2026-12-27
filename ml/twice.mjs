@@ -1,0 +1,3 @@
+// Одна вкладка, три проверки подряд: не падает ли страница. node ml/twice.mjs [адрес]
+import { chromium } from 'playwright-core'; const U = process.argv[2] || 'http://localhost:8771', b = await chromium.launch({ channel: 'msedge' }), p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage(); p.setDefaultTimeout(60000); p.on('crash', () => console.log('FAIL вкладка упала'));
+for (const f of ['3d8add9759', 'd3cdb3b87f', '3e5d0dcc3c']) { await p.goto(U + '/app.html#/shot'); await p.setInputFiles('label.btn.two input', `examples/${f}.webp`); await p.waitForSelector('.ans h1'); console.log('OK  ', f, await p.textContent('.ans h1')); } await b.close();

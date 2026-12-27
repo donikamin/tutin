@@ -1,0 +1,6 @@
+// Признаки снимков тем же движком, что и в браузере. node embed.mjs <часть> <всего>
+import sharp from 'sharp'; import fs from 'fs'; import * as ort from 'onnxruntime-web/wasm'; import { tensorData, features, SIZE } from '../judge.js';
+const [part, all] = process.argv.slice(2).map(Number); ort.env.wasm.numThreads = 1; const s = await ort.InferenceSession.create(fs.readFileSync('../model/onnx/model_quantized.onnx')); fs.mkdirSync('emb448', { recursive: true });
+const lab = JSON.parse(fs.readFileSync('labels.json')); const ids = fs.readdirSync('raw').filter((f) => /\.jpg$/.test(f)).map((f) => f.slice(0, -4)).filter((id) => id in lab).filter((_, i) => i % all === part); let n = 0; const t0 = Date.now();
+for (const id of ids) for (const flip of [0, 1]) { const out = `emb448/${id}_${flip}.f32`; if (fs.existsSync(out)) continue; try { let im = sharp(`raw/${id}.jpg`).rotate().resize(SIZE, SIZE, { fit: 'fill' }); if (flip) im = im.flop(); const { data } = await im.removeAlpha().ensureAlpha().raw().toBuffer({ resolveWithObject: true }); const o = await s.run({ [s.inputNames[0]]: new ort.Tensor('float32', tensorData(data), [1, 3, SIZE, SIZE]) }); fs.writeFileSync(out, Buffer.from(features(o[s.outputNames[0]].data).buffer)); n++; } catch (e) { console.log(id, e.message); } }
+console.log(part, n, Date.now() - t0, 'ms');

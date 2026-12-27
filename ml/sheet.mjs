@@ -1,0 +1,5 @@
+// Листы с миниатюрами и номерами: по ним метки проверяются глазами.
+import sharp from 'sharp'; import fs from 'fs';
+const l = process.argv[2], from = +process.argv[3] || 0, o = Object.values(JSON.parse(fs.readFileSync(`list_${l}.json`))).filter((x) => x.id && fs.existsSync(`raw/${x.id}.jpg`)).slice(from, from + 70);
+const W = 150, H = 128, N = 10, parts = await Promise.all(o.map(async (x, i) => { try { return { input: await sharp(`raw/${x.id}.jpg`).resize(W - 4, H - 22, { fit: 'contain', background: '#222' }).composite([{ input: Buffer.from(`<svg width="46" height="22"><rect width="46" height="22" fill="#000"/><text x="3" y="17" font-size="17" font-family="Arial" font-weight="bold" fill="#ff0">${from + i}</text></svg>`), gravity: 'northwest' }]).toBuffer(), left: i % N * W, top: Math.floor(i / N) * H }; } catch { return null; } }));
+await sharp({ create: { width: W * N, height: H * Math.ceil(o.length / N), channels: 3, background: '#222' } }).composite(parts.filter(Boolean)).jpeg({ quality: 82 }).toFile(`sheet_${l}_${from}.jpg`); console.log(l, from, o.length);

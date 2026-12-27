@@ -1,0 +1,19 @@
+node_modules
+.data
+.vercel
+.env*
+.playwright-cli
+.claude
+shots
+src
+DEVPOST.md
+devpost-about.md
+FORGEHACKS.md
+HANDOFF.md
+# training data and scratch work; sources are in ml/list_*.json
+ml/*/
+ml/*.jpg
+ml/fix*.py
+ml/p[0-9].py
+ml/dbg*.mjs
+__pycache__

@@ -1,0 +1,3 @@
+// Режет листы 3x3 на картинки городов
+import sharp from 'sharp'; const N = [['astana', 'almaty', 'river', 'coal', 'steel', 'sea', 'oil', 'dome', 'steppe'], ['london', 'paris', 'newyork', 'delhi', 'beijing', 'tokyo', 'cairo', 'sydney', 'istanbul'], ['rome', 'bridge', 'palms', 'dubai', 'tropic', 'oldtown', 'blocks', 'hills', 'port']];
+for (let g = 0; g < 3; g++) { const f = `ml/raw-city/g${g + 1}.png`, { width: W, height: H } = await sharp(f).metadata(); for (let i = 0; i < 9; i++) { const w = Math.floor(W / 3) - 10, h = Math.floor(H / 3) - 10; await sharp(f).extract({ left: Math.round(W / 3 * (i % 3)) + 5, top: Math.round(H / 3 * (i / 3 | 0)) + 5, width: w, height: h }).webp({ quality: 80 }).toFile(`img/city/${N[g][i]}.webp`); } }

@@ -1,0 +1,22 @@
+// Обучение последнего слоя и честная проверка: авторы из проверки не встречаются в обучении.
+import fs from 'fs'; import { classify, CLASSES } from '../judge.js';
+const here = (f) => new URL('./' + f, import.meta.url), labels = JSON.parse(fs.readFileSync(here('labels.json'))), meta = {};
+for (const l of ['steam', 'smoke', 'clear', 'extra']) if (fs.existsSync(here(`list_${l}.json`))) for (const [t, x] of Object.entries(JSON.parse(fs.readFileSync(here(`list_${l}.json`))))) if (x.id) meta[x.id] = { ...x, title: t };
+const strip = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const vec = (id, f) => new Float32Array(new Uint8Array(fs.readFileSync(here(`emb448/${id}_${f}.f32`))).buffer), D = 768;
+const rows = Object.entries(labels).filter(([id]) => fs.existsSync(here(`emb448/${id}_0.f32`))).map(([id, y]) => ({ id, y, a: vec(id, 0), b: vec(id, 1), who: strip(meta[id]?.artist).toLowerCase().slice(0, 40) || id }));
+function fit(tr, l2 = .02, it = 260) {
+  const X = tr.flatMap((r) => [[r.a, r.y], [r.b, r.y]]), n = X.length, mu = new Float32Array(D), sd = new Float32Array(D); for (const [x] of X) for (let k = 0; k < D; k++) mu[k] += x[k] / n; for (const [x] of X) for (let k = 0; k < D; k++) sd[k] += (x[k] - mu[k]) ** 2 / n; for (let k = 0; k < D; k++) sd[k] = Math.sqrt(sd[k]) + 1e-3;
+  const Z = X.map(([x]) => x.map((v, k) => (v - mu[k]) / sd[k])), Y = X.map((x) => x[1]), cnt = [0, 1, 2].map((c) => Y.filter((y) => y === c).length), w = [0, 1, 2].map(() => new Float32Array(D)), b = [0, 0, 0], vw = w.map((x) => new Float32Array(D)), vb = [0, 0, 0];
+  for (let t = 0; t < it; t++) { const gw = w.map(() => new Float32Array(D)), gb = [0, 0, 0]; for (let i = 0; i < n; i++) { const z = w.map((q, c) => { let s = b[c]; const x = Z[i]; for (let k = 0; k < D; k++) s += q[k] * x[k]; return s; }), m = Math.max(...z), e = z.map((v) => Math.exp(v - m)), S = e[0] + e[1] + e[2], wt = 1 / (3 * cnt[Y[i]]); for (let c = 0; c < 3; c++) { const d = (e[c] / S - (Y[i] === c ? 1 : 0)) * wt; gb[c] += d; const g = gw[c], x = Z[i]; for (let k = 0; k < D; k++) g[k] += d * x[k]; } }
+    for (let c = 0; c < 3; c++) { vb[c] = .9 * vb[c] - .02 * gb[c]; b[c] += vb[c]; for (let k = 0; k < D; k++) { vw[c][k] = .9 * vw[c][k] - .02 * (gw[c][k] + l2 * w[c][k]); w[c][k] += vw[c][k]; } } }
+  return { w, b, mu, sd };
+}
+const groups = [...new Set(rows.map((r) => r.who))].map((g) => [g, rows.filter((r) => r.who === g).length]).sort((a, b) => b[1] - a[1]), load = [0, 0, 0, 0, 0], fold = {}; for (const [g, n] of groups) { const f = load.indexOf(Math.min(...load)); fold[g] = f; load[f] += n; }
+const best = { ok: 0 }; for (const l2 of process.argv[2] ? [+process.argv[2]] : [.1]) { const cm = [0, 1, 2].map(() => [0, 0, 0]), pr = []; for (let f = 0; f < 5; f++) { const h = fit(rows.filter((r) => fold[r.who] !== f), l2); for (const r of rows.filter((x) => fold[x.who] === f)) { const p = classify(r.a, h), m = p.indexOf(Math.max(...p)); cm[r.y][m]++; pr.push({ id: r.id, was: r.y, said: m, p: p[m] }); } } const ok = cm[0][0] + cm[1][1] + cm[2][2]; console.log('l2', l2, 'верно', ok, 'из', rows.length, 'авторов', groups.length, CLASSES.map((c, i) => c + ' ' + cm[i].join('/')).join('  ')); if (ok > best.ok) Object.assign(best, { ok, cm, pr, l2 }); }
+const sure = best.pr.filter((x) => x.p >= .6); console.log('уверенных', sure.length, 'из них верно', sure.filter((x) => x.said === x.was).length);
+if (process.argv[3] !== 'save') process.exit(0);
+// Авторы примеров с сайта в итоговое обучение не входят: пример остаётся честным незнакомым снимком.
+const ex = JSON.parse(fs.readFileSync(here('picks.json'))).ex, off = new Set(rows.filter((r) => ex.includes(r.id)).map((r) => r.who)), used = rows.filter((r) => !off.has(r.who)), h = fit(used, best.l2), r5 = (a) => Array.from(a, (v) => +v.toFixed(5)); fs.writeFileSync(here('../model/head.json'), JSON.stringify({ w: h.w.map(r5), b: r5(h.b), mu: r5(h.mu), sd: r5(h.sd) })); fs.writeFileSync(here('cv.json'), JSON.stringify({ cm: best.cm, n: rows.length, ok: best.ok, authors: groups.length, pr: best.pr.map((x) => ({ ...x, artist: strip(meta[x.id]?.artist), lic: meta[x.id]?.lic, page: meta[x.id]?.page, title: meta[x.id]?.title })) }, null, 0));
+
+console.log('в обучении', used.length); for (const r of rows.filter((r) => ex.includes(r.id))) console.log('пример', r.id, CLASSES[r.y], [...classify(r.a, h)].map((v) => v.toFixed(2)).join(' '));
