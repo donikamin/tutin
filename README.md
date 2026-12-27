@@ -58,7 +58,7 @@ npm install
 node dev.mjs
 ```
 
-Open http://localhost:8771. Locally, accounts are saved in the `.data` folder, so no keys are needed.
+Open http://localhost:8771 and, in a second terminal, run `npm test` to check the server. Locally, accounts are saved in the `.data` folder, so no keys are needed.
 
 ## Project map
 | Path | What is inside |
